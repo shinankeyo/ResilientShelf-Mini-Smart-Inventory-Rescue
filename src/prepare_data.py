@@ -19,6 +19,7 @@ Thực hiện trọn vẹn STEP 1, STEP 2 và STEP 3 theo hướng dẫn vòng s
 from __future__ import annotations
 
 import math
+import zipfile
 from pathlib import Path
 from typing import List, Tuple
 
@@ -62,6 +63,12 @@ TRANSFER_COST_MATRIX = {
 
 def step1_select_m5_data(raw_csv: Path = RAW_CSV) -> Tuple[pd.DataFrame, List[str], List[str]]:
     """STEP 1: Lọc 4 cửa hàng × 3 sản phẩm × 49 ngày cuối từ file M5 gốc."""
+    if not raw_csv.exists() or raw_csv.stat().st_size == 0:
+        raw_zip = raw_csv.with_suffix(".csv.zip")
+        if raw_zip.exists() and raw_zip.stat().st_size > 0:
+            print(f"[STEP 1] Phát hiện file nén {raw_zip.name}, đang tự động giải nén vào {raw_csv.parent}...")
+            with zipfile.ZipFile(raw_zip, "r") as zf:
+                zf.extractall(raw_csv.parent)
     if not raw_csv.exists() or raw_csv.stat().st_size == 0:
         raise FileNotFoundError(
             f"Không tìm thấy dữ liệu M5 gốc tại: {raw_csv}\n"
